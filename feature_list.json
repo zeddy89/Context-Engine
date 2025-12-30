@@ -1,0 +1,493 @@
+{
+  "features": [
+    {
+      "id": "F001",
+      "name": "CLI Framework",
+      "description": "Set up Cobra CLI with root command, global flags (--model, --debug, --config), and version command",
+      "category": "core",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestRootCommand",
+        "TestVersionFlag",
+        "TestGlobalFlags"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F002",
+      "name": "Config Management",
+      "description": "Viper config loading from ~/.config/ce/config.yaml, environment variables (CE_MODEL, CE_MAX_SESSIONS), and CLI flag overrides",
+      "category": "core",
+      "complexity": "low",
+      "dependencies": [
+        "F001"
+      ],
+      "tests": [
+        "TestConfigLoad",
+        "TestEnvOverride",
+        "TestFlagOverride"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F003",
+      "name": "Terminal UI Utilities",
+      "description": "Color output (green/yellow/red/cyan), progress bars, spinners, and interactive prompts using termenv or similar",
+      "category": "core",
+      "complexity": "low",
+      "dependencies": [
+        "F001"
+      ],
+      "tests": [
+        "TestColorOutput",
+        "TestProgressBar",
+        "TestSpinner"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F004",
+      "name": "Feature Types and Parser",
+      "description": "Define Feature struct with all fields, parse feature_list.json, handle missing optional fields gracefully",
+      "category": "features",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestParseFeatureList",
+        "TestMissingFields",
+        "TestMalformedJSON"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F005",
+      "name": "Feature Validator",
+      "description": "Validate feature_list.json schema, check for missing required fields, detect circular dependencies, validate dependency references exist",
+      "category": "features",
+      "complexity": "medium",
+      "dependencies": [
+        "F004"
+      ],
+      "tests": [
+        "TestSchemaValidation",
+        "TestCircularDeps",
+        "TestMissingDeps"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F006",
+      "name": "Feature Selector",
+      "description": "Select next implementable feature respecting dependencies, priority, blocked status, and needs_review flag",
+      "category": "features",
+      "complexity": "medium",
+      "dependencies": [
+        "F004",
+        "F005"
+      ],
+      "tests": [
+        "TestSelectNext",
+        "TestDependencyOrder",
+        "TestSkipBlocked",
+        "TestSkipNeedsReview"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F007",
+      "name": "Feature Status",
+      "description": "Calculate and return feature statistics: total, completed, remaining, blocked, needs_review counts",
+      "category": "features",
+      "complexity": "low",
+      "dependencies": [
+        "F004"
+      ],
+      "tests": [
+        "TestStatusCounts",
+        "TestEmptyList",
+        "TestAllComplete"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F008",
+      "name": "Complexity Detector",
+      "description": "Analyze feature to determine complexity (low/medium/high) based on keywords, dependencies count, and explicit override",
+      "category": "features",
+      "complexity": "low",
+      "dependencies": [
+        "F004"
+      ],
+      "tests": [
+        "TestComplexityKeywords",
+        "TestComplexityOverride",
+        "TestDependencyCount"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F009",
+      "name": "Embedded Templates",
+      "description": "Use go:embed to bundle CLAUDE.md, hook scripts, subagent definitions, and skill templates into binary",
+      "category": "harness",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestTemplatesEmbedded",
+        "TestTemplateRead"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F010",
+      "name": "Harness Setup",
+      "description": "Create .agent/ directory structure with memory/, hooks/, context/, subagents/ and populate from embedded templates",
+      "category": "harness",
+      "complexity": "medium",
+      "dependencies": [
+        "F009",
+        "F003"
+      ],
+      "tests": [
+        "TestHarnessSetup",
+        "TestDirectoryStructure",
+        "TestFileContents"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F011",
+      "name": "Agentic Scaffold",
+      "description": "Create .claude/commands/, .claude/skills/, specs/, ai-docs/ with embedded skill templates and command definitions",
+      "category": "harness",
+      "complexity": "medium",
+      "dependencies": [
+        "F009",
+        "F003"
+      ],
+      "tests": [
+        "TestScaffoldCreation",
+        "TestSkillsCreated",
+        "TestCommandsCreated"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F012",
+      "name": "Git Operations",
+      "description": "Git init, add, commit, diff, and log operations via exec. Check if git is installed, handle errors gracefully",
+      "category": "git",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestGitInit",
+        "TestGitCommit",
+        "TestGitNotInstalled"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F013",
+      "name": "Git History Sync",
+      "description": "Scan git log for 'session: completed FXXX' commits and sync passes:true status back to feature_list.json",
+      "category": "git",
+      "complexity": "medium",
+      "dependencies": [
+        "F004",
+        "F012"
+      ],
+      "tests": [
+        "TestSyncFromHistory",
+        "TestNoHistoryChanges"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F014",
+      "name": "MCP Presets",
+      "description": "Define MCP presets (web, fullstack, data, devops, rust, python, node, docs) with server names and configs",
+      "category": "mcp",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestPresetDefinitions",
+        "TestPresetLookup"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F015",
+      "name": "MCP Setup",
+      "description": "Execute 'claude mcp add' commands for preset servers, handle already-exists gracefully, verify installation",
+      "category": "mcp",
+      "complexity": "medium",
+      "dependencies": [
+        "F014",
+        "F003"
+      ],
+      "tests": [
+        "TestMCPAdd",
+        "TestMCPAlreadyExists"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F016",
+      "name": "Prompt Builder",
+      "description": "Build Claude Code prompts for init session and feature implementation, include complexity-appropriate subagent instructions",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F004",
+        "F008"
+      ],
+      "tests": [
+        "TestInitPrompt",
+        "TestFeaturePrompt",
+        "TestHighComplexityPrompt"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F017",
+      "name": "Session Runner",
+      "description": "Execute single Claude Code session via exec, stream output to terminal, capture exit code, measure duration",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F003",
+        "F016"
+      ],
+      "tests": [
+        "TestSessionExecution",
+        "TestSessionTimeout",
+        "TestSessionError"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F018",
+      "name": "Session Verification",
+      "description": "Post-session verification: detect test command, run tests, parse pass/fail, check for feature completion",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F017"
+      ],
+      "tests": [
+        "TestVerifyPython",
+        "TestVerifyGo",
+        "TestVerifyRust",
+        "TestVerifyNode"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F019",
+      "name": "Loop Runner",
+      "description": "Autonomous loop: select feature, run session, verify, update status, commit, repeat until complete or max sessions",
+      "category": "runner",
+      "complexity": "high",
+      "dependencies": [
+        "F006",
+        "F017",
+        "F018",
+        "F012",
+        "F013"
+      ],
+      "tests": [
+        "TestLoopComplete",
+        "TestLoopMaxSessions",
+        "TestLoopBlocked"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F020",
+      "name": "Metrics Tracking",
+      "description": "Track session metrics: duration, success rate, features per hour. Save to .agent/metrics.json",
+      "category": "runner",
+      "complexity": "low",
+      "dependencies": [
+        "F017"
+      ],
+      "tests": [
+        "TestMetricsRecord",
+        "TestMetricsLoad"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F021",
+      "name": "Memory Management",
+      "description": "Read/write .agent/memory/ files: project_constraints.md, decisions.md, learnings.md, recall_failures.md",
+      "category": "harness",
+      "complexity": "low",
+      "dependencies": [
+        "F010"
+      ],
+      "tests": [
+        "TestMemoryRead",
+        "TestMemoryWrite",
+        "TestMemoryAppend"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F022",
+      "name": "ce new Command",
+      "description": "Interactive project creation: prompt for name, path, stack, description, model. Create dir, init git, setup harness",
+      "category": "cli",
+      "complexity": "medium",
+      "dependencies": [
+        "F001",
+        "F002",
+        "F003",
+        "F010",
+        "F012"
+      ],
+      "tests": [
+        "TestNewInteractive",
+        "TestNewWithFlags"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F023",
+      "name": "ce loop Command",
+      "description": "Run autonomous loop with --model, --max-sessions, --skip-review flags. Display progress, handle interrupts",
+      "category": "cli",
+      "complexity": "medium",
+      "dependencies": [
+        "F001",
+        "F019"
+      ],
+      "tests": [
+        "TestLoopCommand",
+        "TestLoopInterrupt"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F024",
+      "name": "ce status Command",
+      "description": "Display feature progress: X/Y complete, blocked count, needs_review count. Optional --json output",
+      "category": "cli",
+      "complexity": "low",
+      "dependencies": [
+        "F001",
+        "F007"
+      ],
+      "tests": [
+        "TestStatusDisplay",
+        "TestStatusJSON"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F025",
+      "name": "ce scaffold Command",
+      "description": "Add agentic layer to existing project. Check for existing files, prompt before overwrite",
+      "category": "cli",
+      "complexity": "low",
+      "dependencies": [
+        "F001",
+        "F011"
+      ],
+      "tests": [
+        "TestScaffoldExisting",
+        "TestScaffoldNoOverwrite"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F026",
+      "name": "ce mcp Command",
+      "description": "Subcommands: 'ce mcp preset <name>', 'ce mcp add <server>', 'ce mcp list'. Manage MCP configurations",
+      "category": "cli",
+      "complexity": "low",
+      "dependencies": [
+        "F001",
+        "F015"
+      ],
+      "tests": [
+        "TestMCPPreset",
+        "TestMCPAdd",
+        "TestMCPList"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F027",
+      "name": "Init Session",
+      "description": "Run initialization session that creates feature_list.json, app_spec.md, and init.sh from project description",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F016",
+        "F017",
+        "F022"
+      ],
+      "tests": [
+        "TestInitCreatesFeatureList",
+        "TestInitCreatesSpec"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F028",
+      "name": "Auto-Complete Detection",
+      "description": "Detect when tests pass but feature not marked complete, auto-update feature_list.json and commit",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F018",
+        "F004",
+        "F012"
+      ],
+      "tests": [
+        "TestAutoComplete",
+        "TestNoAutoCompleteQA"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F029",
+      "name": "Consecutive Failure Handling",
+      "description": "Track consecutive failures, mark feature as needs_review after 3 failures, provide diagnostic info",
+      "category": "runner",
+      "complexity": "medium",
+      "dependencies": [
+        "F019",
+        "F021"
+      ],
+      "tests": [
+        "TestConsecutiveFailures",
+        "TestNeedsReviewMarked"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F030",
+      "name": "Cross-Platform Build",
+      "description": "Makefile targets for linux/darwin/windows amd64/arm64, version injection via ldflags, GitHub release workflow",
+      "category": "build",
+      "complexity": "low",
+      "dependencies": [],
+      "tests": [
+        "TestBuildLinux",
+        "TestBuildDarwin",
+        "TestBuildWindows"
+      ],
+      "passes": true
+    }
+  ],
+  "metadata": {
+    "project_name": "context-engine-v4",
+    "version": "4.0.0",
+    "created_at": "2025-01-01T00:00:00Z",
+    "language": "go",
+    "description": "Context Engine rewritten in Go for reliability and portability"
+  }
+}
