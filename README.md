@@ -1,3 +1,5 @@
+
+
 # Context Engine
 
 **Autonomous project builder for Claude Code that doesn't forget what it's doing.**
@@ -138,7 +140,7 @@ MCPs are registered with Claude Code directly - no config files needed.
 After initialization:
 
 ```bash
-./loop-runner.py ~/projects/my-app --model opus
+python3 ~/tools/context-engine/loop-runner.py ~/projects/my-app --model opus
 ```
 
 This will:
